@@ -136,9 +136,9 @@ def main() -> None:
         st.subheader("Ambang Keputusan (Terkalibrasi)")
         st.markdown(
             f"- **Rendah (Cenderung Asli):** `< {cfg['low_thr']:.2f}`\n"
-            f"- **Sedang (Ragu-ragu):** `{cfg['low_thr']:.2f} – {cfg['high_thr'] - 0.01:.2f}`\n"
+            f"- **Sedang (Ragu-ragu):** `{cfg['low_thr']:.2f} – < {cfg['high_thr']:.2f}`\n"
             f"- **Tinggi (Indikasi AI):** `>= {cfg['high_thr']:.2f}`\n"
-            f"- *Threshold seimbang eksperimen:* `{cfg['opt_thr']:.2f}`"
+            f"- *Threshold seimbang:* `{cfg['opt_thr']:.2f}`"
         )
         use_five_crop = st.checkbox("Gunakan 5-Crop TTA (stabilkan skor pada foto asli)", value=True)
         show_heatmap = st.checkbox("Tampilkan peta area berpengaruh (Grad-CAM / Saliency)", value=True)
