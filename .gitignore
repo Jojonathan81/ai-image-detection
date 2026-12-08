@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Data & Model Weights (jangan commit file besar ke Git)
+data/genimage/*
+!data/genimage/.gitkeep
+data/cifake/*
+!data/cifake/.gitkeep
+experiments/checkpoints/*
+!experiments/checkpoints/.gitkeep
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.zip
+*.tar
+*.tar.gz
+*.rar
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

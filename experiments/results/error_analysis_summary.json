@@ -1,0 +1,628 @@
+{
+  "e1_univfd_default": {
+    "whatsapp_thresholds": {
+      "default_0.50": {
+        "threshold": 0.5,
+        "acc_real": 0.38,
+        "acc_fake": 0.98,
+        "fpr": 0.62,
+        "balanced_acc": 0.68,
+        "precision": 0.6125,
+        "recall": 0.98,
+        "f1": 0.7538,
+        "tn": 19.0,
+        "fp": 31.0,
+        "fn": 1.0,
+        "tp": 49.0
+      },
+      "balanced_optimal": {
+        "threshold": 0.72,
+        "acc_real": 0.74,
+        "acc_fake": 0.72,
+        "fpr": 0.26,
+        "balanced_acc": 0.73,
+        "precision": 0.7347,
+        "recall": 0.72,
+        "f1": 0.7273,
+        "tn": 37.0,
+        "fp": 13.0,
+        "fn": 14.0,
+        "tp": 36.0
+      },
+      "conservative_low_fp": {
+        "threshold": 0.81,
+        "acc_real": 0.88,
+        "acc_fake": 0.52,
+        "fpr": 0.12,
+        "balanced_acc": 0.7,
+        "precision": 0.8125,
+        "recall": 0.52,
+        "f1": 0.6341,
+        "tn": 44.0,
+        "fp": 6.0,
+        "fn": 24.0,
+        "tp": 26.0
+      }
+    },
+    "prob_shift": [
+      {
+        "condition": "genimage_orig",
+        "mean_prob_real": 0.4144,
+        "mean_prob_fake": 0.7749,
+        "separation": 0.3605
+      },
+      {
+        "condition": "genimage_q90",
+        "mean_prob_real": 0.3897,
+        "mean_prob_fake": 0.6125,
+        "separation": 0.2228
+      },
+      {
+        "condition": "genimage_q70",
+        "mean_prob_real": 0.373,
+        "mean_prob_fake": 0.5512,
+        "separation": 0.1782
+      },
+      {
+        "condition": "genimage_q50",
+        "mean_prob_real": 0.3836,
+        "mean_prob_fake": 0.5407,
+        "separation": 0.1571
+      },
+      {
+        "condition": "genimage_q30",
+        "mean_prob_real": 0.3874,
+        "mean_prob_fake": 0.5288,
+        "separation": 0.1414
+      },
+      {
+        "condition": "realworld_orig",
+        "mean_prob_real": 0.5589,
+        "mean_prob_fake": 0.7673,
+        "separation": 0.2084
+      },
+      {
+        "condition": "realworld_wa",
+        "mean_prob_real": 0.5752,
+        "mean_prob_fake": 0.7808,
+        "separation": 0.2056
+      }
+    ],
+    "realworld_orig_by_source_at_balanced_thr": {
+      "Defactify_MS_COCO": {
+        "n": 50,
+        "acc_at_thr": 0.84,
+        "mean_prob_fake": 0.5589
+      },
+      "Defactify_SD3": {
+        "n": 25,
+        "acc_at_thr": 0.6,
+        "mean_prob_fake": 0.736
+      },
+      "Defactify_SDXL": {
+        "n": 25,
+        "acc_at_thr": 0.8,
+        "mean_prob_fake": 0.7985
+      }
+    },
+    "whatsapp_top_errors_at_balanced_thr": {
+      "top_fp": [
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (13).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.920056
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (7).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.861547
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (5).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.855264
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (37).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.831738
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (27).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.831606
+        }
+      ],
+      "top_fn": [
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (49).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.431578
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (19).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.553101
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (8).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.553965
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (41).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.584923
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (16).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.603653
+        }
+      ]
+    }
+  },
+  "e4_univfd_aug": {
+    "whatsapp_thresholds": {
+      "default_0.50": {
+        "threshold": 0.5,
+        "acc_real": 0.12,
+        "acc_fake": 1.0,
+        "fpr": 0.88,
+        "balanced_acc": 0.56,
+        "precision": 0.5319,
+        "recall": 1.0,
+        "f1": 0.6944,
+        "tn": 6.0,
+        "fp": 44.0,
+        "fn": 0.0,
+        "tp": 50.0
+      },
+      "balanced_optimal": {
+        "threshold": 0.78,
+        "acc_real": 0.82,
+        "acc_fake": 0.76,
+        "fpr": 0.18,
+        "balanced_acc": 0.79,
+        "precision": 0.8085,
+        "recall": 0.76,
+        "f1": 0.7835,
+        "tn": 41.0,
+        "fp": 9.0,
+        "fn": 12.0,
+        "tp": 38.0
+      },
+      "conservative_low_fp": {
+        "threshold": 0.8,
+        "acc_real": 0.86,
+        "acc_fake": 0.68,
+        "fpr": 0.14,
+        "balanced_acc": 0.77,
+        "precision": 0.8293,
+        "recall": 0.68,
+        "f1": 0.7473,
+        "tn": 43.0,
+        "fp": 7.0,
+        "fn": 16.0,
+        "tp": 34.0
+      }
+    },
+    "prob_shift": [
+      {
+        "condition": "genimage_orig",
+        "mean_prob_real": 0.5862,
+        "mean_prob_fake": 0.6753,
+        "separation": 0.0891
+      },
+      {
+        "condition": "genimage_q90",
+        "mean_prob_real": 0.5798,
+        "mean_prob_fake": 0.6417,
+        "separation": 0.0619
+      },
+      {
+        "condition": "genimage_q70",
+        "mean_prob_real": 0.5544,
+        "mean_prob_fake": 0.605,
+        "separation": 0.0505
+      },
+      {
+        "condition": "genimage_q50",
+        "mean_prob_real": 0.5555,
+        "mean_prob_fake": 0.5997,
+        "separation": 0.0442
+      },
+      {
+        "condition": "genimage_q30",
+        "mean_prob_real": 0.5442,
+        "mean_prob_fake": 0.5873,
+        "separation": 0.0431
+      },
+      {
+        "condition": "realworld_orig",
+        "mean_prob_real": 0.6667,
+        "mean_prob_fake": 0.8086,
+        "separation": 0.142
+      },
+      {
+        "condition": "realworld_wa",
+        "mean_prob_real": 0.6763,
+        "mean_prob_fake": 0.814,
+        "separation": 0.1377
+      }
+    ],
+    "realworld_orig_by_source_at_balanced_thr": {
+      "Defactify_MS_COCO": {
+        "n": 50,
+        "acc_at_thr": 0.78,
+        "mean_prob_fake": 0.6667
+      },
+      "Defactify_SD3": {
+        "n": 25,
+        "acc_at_thr": 0.64,
+        "mean_prob_fake": 0.7918
+      },
+      "Defactify_SDXL": {
+        "n": 25,
+        "acc_at_thr": 0.84,
+        "mean_prob_fake": 0.8254
+      }
+    },
+    "whatsapp_top_errors_at_balanced_thr": {
+      "top_fp": [
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (37).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.845958
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (23).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.836198
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (5).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.834501
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (13).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.825538
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (7).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.821354
+        }
+      ],
+      "top_fn": [
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (16).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.528397
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (28).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.617204
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (19).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.681731
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (49).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.682722
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (34).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.707104
+        }
+      ]
+    }
+  },
+  "e1_npr_default": {
+    "whatsapp_thresholds": {
+      "default_0.50": {
+        "threshold": 0.5,
+        "acc_real": 1.0,
+        "acc_fake": 0.0,
+        "fpr": 0.0,
+        "balanced_acc": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tn": 50.0,
+        "fp": 0.0,
+        "fn": 50.0,
+        "tp": 0.0
+      },
+      "balanced_optimal": {
+        "threshold": 0.05,
+        "acc_real": 1.0,
+        "acc_fake": 0.02,
+        "fpr": 0.0,
+        "balanced_acc": 0.51,
+        "precision": 1.0,
+        "recall": 0.02,
+        "f1": 0.0392,
+        "tn": 50.0,
+        "fp": 0.0,
+        "fn": 49.0,
+        "tp": 1.0
+      },
+      "conservative_low_fp": {
+        "threshold": 0.05,
+        "acc_real": 1.0,
+        "acc_fake": 0.02,
+        "fpr": 0.0,
+        "balanced_acc": 0.51,
+        "precision": 1.0,
+        "recall": 0.02,
+        "f1": 0.0392,
+        "tn": 50.0,
+        "fp": 0.0,
+        "fn": 49.0,
+        "tp": 1.0
+      }
+    },
+    "prob_shift": [
+      {
+        "condition": "genimage_orig",
+        "mean_prob_real": 0.0091,
+        "mean_prob_fake": 0.4419,
+        "separation": 0.4328
+      },
+      {
+        "condition": "genimage_q90",
+        "mean_prob_real": 0.0064,
+        "mean_prob_fake": 0.0222,
+        "separation": 0.0157
+      },
+      {
+        "condition": "genimage_q70",
+        "mean_prob_real": 0.0041,
+        "mean_prob_fake": 0.0069,
+        "separation": 0.0028
+      },
+      {
+        "condition": "genimage_q50",
+        "mean_prob_real": 0.0035,
+        "mean_prob_fake": 0.0039,
+        "separation": 0.0003
+      },
+      {
+        "condition": "genimage_q30",
+        "mean_prob_real": 0.003,
+        "mean_prob_fake": 0.0022,
+        "separation": -0.0008
+      },
+      {
+        "condition": "realworld_orig",
+        "mean_prob_real": 0.0001,
+        "mean_prob_fake": 0.0012,
+        "separation": 0.0011
+      },
+      {
+        "condition": "realworld_wa",
+        "mean_prob_real": 0.0002,
+        "mean_prob_fake": 0.0014,
+        "separation": 0.0012
+      }
+    ],
+    "realworld_orig_by_source_at_balanced_thr": {
+      "Defactify_MS_COCO": {
+        "n": 50,
+        "acc_at_thr": 1.0,
+        "mean_prob_fake": 0.0001
+      },
+      "Defactify_SD3": {
+        "n": 25,
+        "acc_at_thr": 0.04,
+        "mean_prob_fake": 0.0024
+      },
+      "Defactify_SDXL": {
+        "n": 25,
+        "acc_at_thr": 0.0,
+        "mean_prob_fake": 0.0
+      }
+    },
+    "whatsapp_top_errors_at_balanced_thr": {
+      "top_fp": [],
+      "top_fn": [
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (1).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.0
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (14).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.0
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (7).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.0
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (9).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.0
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (43).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 1e-06
+        }
+      ]
+    }
+  },
+  "e4_npr_aug": {
+    "whatsapp_thresholds": {
+      "default_0.50": {
+        "threshold": 0.5,
+        "acc_real": 0.82,
+        "acc_fake": 0.34,
+        "fpr": 0.18,
+        "balanced_acc": 0.58,
+        "precision": 0.6538,
+        "recall": 0.34,
+        "f1": 0.4474,
+        "tn": 41.0,
+        "fp": 9.0,
+        "fn": 33.0,
+        "tp": 17.0
+      },
+      "balanced_optimal": {
+        "threshold": 0.13,
+        "acc_real": 0.52,
+        "acc_fake": 0.82,
+        "fpr": 0.48,
+        "balanced_acc": 0.67,
+        "precision": 0.6308,
+        "recall": 0.82,
+        "f1": 0.713,
+        "tn": 26.0,
+        "fp": 24.0,
+        "fn": 9.0,
+        "tp": 41.0
+      },
+      "conservative_low_fp": {
+        "threshold": 0.6,
+        "acc_real": 0.9,
+        "acc_fake": 0.28,
+        "fpr": 0.1,
+        "balanced_acc": 0.59,
+        "precision": 0.7368,
+        "recall": 0.28,
+        "f1": 0.4058,
+        "tn": 45.0,
+        "fp": 5.0,
+        "fn": 36.0,
+        "tp": 14.0
+      }
+    },
+    "prob_shift": [
+      {
+        "condition": "genimage_orig",
+        "mean_prob_real": 0.1326,
+        "mean_prob_fake": 0.4925,
+        "separation": 0.3599
+      },
+      {
+        "condition": "genimage_q90",
+        "mean_prob_real": 0.1884,
+        "mean_prob_fake": 0.4437,
+        "separation": 0.2553
+      },
+      {
+        "condition": "genimage_q70",
+        "mean_prob_real": 0.1815,
+        "mean_prob_fake": 0.4231,
+        "separation": 0.2415
+      },
+      {
+        "condition": "genimage_q50",
+        "mean_prob_real": 0.2365,
+        "mean_prob_fake": 0.4322,
+        "separation": 0.1957
+      },
+      {
+        "condition": "genimage_q30",
+        "mean_prob_real": 0.3119,
+        "mean_prob_fake": 0.4392,
+        "separation": 0.1273
+      },
+      {
+        "condition": "realworld_orig",
+        "mean_prob_real": 0.2225,
+        "mean_prob_fake": 0.3867,
+        "separation": 0.1642
+      },
+      {
+        "condition": "realworld_wa",
+        "mean_prob_real": 0.2363,
+        "mean_prob_fake": 0.3999,
+        "separation": 0.1637
+      }
+    ],
+    "realworld_orig_by_source_at_balanced_thr": {
+      "Defactify_MS_COCO": {
+        "n": 50,
+        "acc_at_thr": 0.56,
+        "mean_prob_fake": 0.2225
+      },
+      "Defactify_SD3": {
+        "n": 25,
+        "acc_at_thr": 0.68,
+        "mean_prob_fake": 0.4166
+      },
+      "Defactify_SDXL": {
+        "n": 25,
+        "acc_at_thr": 0.88,
+        "mean_prob_fake": 0.3568
+      }
+    },
+    "whatsapp_top_errors_at_balanced_thr": {
+      "top_fp": [
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (16).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.994239
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (43).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.913225
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (24).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.878725
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (18).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.861834
+        },
+        {
+          "rel_path": "whatsapp/real/WhatsApp Image 2026-12-07 at 01.36.28 (5).jpeg",
+          "generator": "Real_HP",
+          "prob_fake": 0.771271
+        }
+      ],
+      "top_fn": [
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (4).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.012314
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (30).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.018789
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (9).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.032217
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (1).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.061909
+        },
+        {
+          "rel_path": "whatsapp/ai/WhatsApp Image 2026-12-07 at 01.35.27 (33).jpeg",
+          "generator": "New_AI_Generator",
+          "prob_fake": 0.072123
+        }
+      ]
+    }
+  }
+}
