@@ -33,6 +33,12 @@ def pad_if_smaller(img: Image.Image, target_size: int = 224) -> Image.Image:
     bottom = pad_h - top
     return ImageOps.expand(img, border=(left, top, right, bottom), fill=0)
 
+class PadIfSmaller:
+    def __init__(self, target_size: int = 224):
+        self.target_size = target_size
+
+    def __call__(self, img):
+        return pad_if_smaller(img, self.target_size)
 
 def build_transforms(
     model_name: str,
@@ -54,7 +60,7 @@ def build_transforms(
         ops.append(FixedJPEGDegradation(eval_jpeg_quality))
 
     if preprocess_mode == "crop":
-        ops.append(transforms.Lambda(lambda im: pad_if_smaller(im, img_size)))
+        ops.append(PadIfSmaller(img_size))
         ops.append(transforms.RandomCrop(img_size) if is_train else transforms.CenterCrop(img_size))
     elif preprocess_mode == "resize":
         ops.append(transforms.Resize((img_size, img_size)))
