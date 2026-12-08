@@ -1,0 +1,26 @@
+{
+  "instagram_real": {
+    "n_files": 50,
+    "n_same_shape_compared": 50,
+    "exact_pixel_identical": 50,
+    "mean_min_pixel_mae": 0.0
+  },
+  "whatsapp_real": {
+    "n_files": 50,
+    "n_same_shape_compared": 50,
+    "exact_pixel_identical": 0,
+    "mean_min_pixel_mae": 0.2905
+  },
+  "instagram_ai": {
+    "n_files": 50,
+    "n_same_shape_compared": 50,
+    "exact_pixel_identical": 50,
+    "mean_min_pixel_mae": 0.0
+  },
+  "whatsapp_ai": {
+    "n_files": 50,
+    "n_same_shape_compared": 50,
+    "exact_pixel_identical": 0,
+    "mean_min_pixel_mae": 0.2035
+  }
+}

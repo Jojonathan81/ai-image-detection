@@ -11,12 +11,15 @@ data/genimage/*
 !data/genimage/.gitkeep
 data/cifake/*
 !data/cifake/.gitkeep
+data/train_v2/*
+!data/train_v2/.gitkeep
 experiments/checkpoints/*
 !experiments/checkpoints/.gitkeep
 *.pt
 *.pth
 *.ckpt
 *.onnx
+*.joblib
 *.zip
 *.tar
 *.tar.gz

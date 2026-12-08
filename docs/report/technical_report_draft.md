@@ -13,7 +13,9 @@
 
 ## Abstract
 
-> `[TODO: Tulis ulang Abstract setelah Sinkronisasi 1 (tabel angka final dari Faiqi masuk). Pastikan seluruh angka, kesimpulan RQ1–RQ4, dan pembedaan antara efek kompresi (RQ2) vs generator baru (RQ3) mengikuti tabel angka final.]`
+Detektor gambar buatan AI sering melaporkan performa tinggi pada *benchmark* bersih, tetapi keandalannya pada gambar terkompresi media sosial dan generator baru masih perlu diuji secara terkontrol. Penelitian ini membandingkan empat pendekatan deteksi gambar buatan AI yang dilatih ulang oleh tim pada protokol eksperimen seragam: **Baseline Klasik** (statistik warna + 2D FFT + RBF-SVM), **Baseline CNN** (ResNet-50), **Metode A — UnivFD** (*frozen* CLIP ViT-L/14 + *linear probe* berbasis fitur semantik), dan **Metode B — NPR** (*Neighboring Pixel Relationships* + *truncated* ResNet-50 berbasis artefak piksel lokal).
+
+Evaluasi dilakukan pada subset seimbang **GenImage** (2.000 *train* `Real` vs `SD15`, 500 *validation*, dan 1.450 *test* lintas 7 generator) serta *test set* kondisi nyata dari **Defactify** (`SDXL` & `SD 3` vs `MS COCO`, 100 gambar sumber) yang dikirim ulang melalui **WhatsApp** dan **Instagram**, dengan *threshold* keputusan dipilih pada *validation set* dan dilengkapi *95% bootstrap confidence interval*. Pada *GenImage* bersih, **NPR** (`AUC 0.9347`, *Balanced Acc* `78.74%`) dan **UnivFD** (`AUC 0.8664`, *Balanced Acc* `78.69%`) mengungguli **ResNet-50** (`0.7318`) dan **Baseline SVM** (`0.7200`). Pada generator modern (`SDXL`/`SD 3` orisinal), **UnivFD** mempertahankan AUC `0.8188` (95% CI `[0.7317, 0.8940]`), sedangkan **NPR** tanpa augmentasi turun ke `0.5308` (`[0.4116, 0.6439]`), menunjukkan bahwa kegagalan NPR pada data nyata disebabkan oleh **generator baru (RQ3)**, bukan kompresi media sosial. Pada uji kompresi (RQ2), pemeriksaan tingkat piksel membuktikan *re-encoding* Instagram tidak mengubah piksel (`MAE = 0.0`, $\Delta = 0.0000$), sedangkan kompresi WhatsApp (`MAE = 0.20–0.29`, ukuran turun ~84–85%) hanya mengubah AUC seluruh model sebesar `-0.0036` hingga `-0.0104` (di dalam lebar *bootstrap CI*). Bukti dampak kompresi *lossy* terlihat pada JPEG sintetis (`Q30`), di mana selisih absolut UnivFD (`0.6475`) vs NPR (`0.6294`) tipis. Augmentasi JPEG+Blur (RQ4) tidak secara konsisten memperbaiki AUC absolut pada JPEG `Q30`—hanya ResNet-50 yang membaik (`0.5260 -> 0.5938`)—meski meningkatkan AUC pada `SDXL`/`SD 3`. Iterasi perbaikan **`univfd_v2_calibrated`** mencapai AUC WhatsApp `0.8948` (`[0.8279, 0.9529]`, *Balanced Acc* `76.0%` pada *val threshold* `0.40`), dengan catatan kritis bahwa kenaikan tersebut mengandung efek *in-domain* terhadap sumber Defactify. Prototipe aplikasi web berbasis Streamlit telah dibangun lengkap dengan visualisasi area berpengaruh dan peringatan ketidakpastian kompresi.
 
 ---
 
@@ -77,8 +79,8 @@ Meskipun berbagai detektor gambar buatan AI melaporkan akurasi tinggi pada *benc
 
 ### 2.3 Kualitas Data, Preprocessing, dan Augmentasi
 - **Verifikasi kualitas kompresi media sosial:** Sebelum eksperimen, tim menguji sampel dataset Kaggle awal beresolusi $256 \times 256$ (~9–10 KB, JPEG) dan menemukan lewat pengecekan hash MD5 bahwa 50/50 file melewati WhatsApp dan Instagram secara *pass-through* tanpa kompresi ulang. Karena itu, sampel tersebut diganti dengan 100 gambar **PNG resolusi tinggi** dari Defactify. Setelah dikirim ulang melalui WhatsApp (mode standar) dan Instagram, verifikasi MD5 menunjukkan **0/50 file identik** dengan *original*:
-  - **WhatsApp:** mengonversi PNG $\rightarrow$ JPEG dengan penurunan ukuran file ~84–85% (`Real`: `257.6 KB` $\rightarrow$ `40.4 KB`; `AI`: `768.5 KB` $\rightarrow$ `118.1 KB`).
-  - **Instagram:** menyimpan ulang file PNG dengan penurunan ukuran ~1.8–3.1% (`Real`: `257.6 KB` $\rightarrow$ `253.0 KB`; `AI`: `768.5 KB` $\rightarrow$ `744.8 KB`). *(Verifikasi tingkat piksel pada hasil Instagram menjadi bagian dari pemeriksaan teknis sebelum angka final ditetapkan).*
+  - **WhatsApp:** mengonversi PNG $\rightarrow$ JPEG dengan penurunan ukuran file ~84–85% (`Real`: `257.6 KB` $\rightarrow$ `40.4 KB`; `AI`: `768.5 KB` $\rightarrow$ `118.1 KB`). Pemeriksaan tingkat piksel (`instagram_pixel_check.json`) mengonfirmasi **0/50 piksel identik** dengan *mean absolute error* (MAE) piksel sebesar **`0.2905`** (Real) dan **`0.2035`** (AI) pada skala 0–255.
+  - **Instagram:** menyimpan ulang file PNG dengan penurunan ukuran ~1.8–3.1% (`Real`: `257.6 KB` $\rightarrow$ `253.0 KB`; `AI`: `768.5 KB` $\rightarrow$ `744.8 KB`). Namun, pemeriksaan tingkat piksel membuktikan **50/50 Real dan 50/50 AI memiliki `MAE = 0.0`** (piksel 100% identik); perubahan ukuran dan hash MD5 hanya berasal dari *re-encoding* kontainer/metadata PNG tanpa kompresi *lossy*.
 - **Penanganan file korup:** Saat penyalinan dataset di lingkungan Google Drive/Colab, ditemukan gambar yang gagal dibaca (`PIL.UnidentifiedImageError`). Pipeline data dilengkapi validasi file dan mekanisme *fallback* aman pada `ImageRecordDataset` agar *training* tidak terhenti.
 - **Preprocessing default (Crop vs Resize):** Gambar di-*pad* bila lebih kecil dari 224 px lalu dipotong (`RandomCrop(224)` saat *training*, `CenterCrop(224)` saat *validation/test*). *Resize* (`Resize((224, 224))`) dihindari secara default karena berisiko merusak jejak frekuensi tinggi dan artefak lokal [4], namun tetap diuji sebagai variabel pada Eksperimen E5.
 - **Normalisasi:** Statistik CLIP (`mean=(0.4815, 0.4578, 0.4082)`, `std=(0.2686, 0.2613, 0.2758)`) untuk UnivFD; statistik ImageNet (`mean=(0.485, 0.456, 0.406)`, `std=(0.229, 0.224, 0.225)`) untuk ResNet-50 dan NPR.
@@ -181,43 +183,108 @@ Seluruh eksperimen mencatat konfigurasi, riwayat *loss* dan metrik per *epoch*, 
 
 ## 6. Results
 
-> `[TODO — Sinkronisasi 1: Seluruh tabel dan kurva di Bab 6 diisi HANYA dari file CSV/tabel angka final yang dikirim Faiqi setelah pengecekan bug Instagram, pengecekan UnivFD+aug, kalibrasi threshold di validation set, perhitungan balanced accuracy, dan bootstrap 95% CI selesai.]`
+Seluruh angka pada Bab 6 bersumber langsung dari tabel evaluasi final (`final_metrics_summary.csv`, `final_metrics_summary.json`, dan `instagram_pixel_check.json`). Seluruh *threshold* klasifikasi (`val_opt_thr`) dipilih pada **validation set** sebelum diterapkan ke *test set*.
 
 ### 6.1 Kurva Training vs Validation
-> `[TODO: Sisipkan grafik training vs validation loss dan metric per epoch untuk keempat model dari Faiqi.]`
+![Kurva Training Loss dan Validation AUC-ROC per Epoch](figures/fig_training_curves.png)
+
+Kurva *training* menunjukkan konvergensi stabil pada seluruh model Deep Learning selama 10 *epoch* (12 *epoch* untuk `univfd_v2_calibrated`). Model berbasis *backbone* ringan (`NPR`, 1,45 juta parameter) dan `ResNet-50` (23,51 juta parameter) cepat mencapai *validation AUC* tinggi pada domain `SD15`, sementara `UnivFD` hanya melatih 769 parameter *linear probe* di atas 303,97 juta parameter CLIP ViT-L/14 beku.
 
 ### 6.2 Hasil Eksperimen E1 & E2 (Perbandingan Model & Lintas Generator — GenImage)
-> `[TODO: Isi tabel final mencakup Acc Overall, Balanced Accuracy, Acc Real, Acc AI, F1, AUC Overall, AUC per 7 generator (SD15, Wukong, GLIDE, Midjourney, VQDM, ADM, BigGAN), jumlah parameter, waktu training, inferensi (ms/img), dan ukuran model (MB).]`
+
+| Run Name | Val Thr | Acc Overall | Balanced Acc | Acc Real | Acc AI | F1 | AUC Overall | Params (Trainable / Total) | Train Time (s) | Inf. (ms/img) | Ckpt (MB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| `baseline_svm_default` | 0.50 | 0.5669 | 0.6429 | 0.8125 | 0.4733 | — | 0.7200 | — (104 fitur + SVM) | 0.72 | 35.14 | 0.91 |
+| `e1_resnet50_default` | 0.51 | 0.6545 | 0.6794 | 0.7350 | 0.6238 | 0.7234 | 0.7318 | 23.51M / 23.51M | 341.01 | 10.18 | 90.00 |
+| `e1_univfd_default` | 0.75 | **0.7283** | 0.7869 | 0.9175 | **0.6562** | **0.7777** | 0.8664 | 769 / 303.97M | 769.12 | 30.44 | 1159.67 |
+| `e1_npr_default` | 0.11 | 0.7000 | **0.7874** | **0.9825** | 0.5924 | 0.7409 | **0.9347** | 1.45M / 1.45M | 284.98 | **10.03** | **5.60** |
+| `e4_resnet50_aug` | 0.47 | 0.5814 | 0.5895 | 0.6075 | 0.5714 | 0.6641 | 0.6292 | 23.51M / 23.51M | 458.77 | 11.55 | 90.00 |
+| `e4_univfd_aug` | 0.64 | 0.5807 | 0.5550 | 0.4975 | 0.6124 | 0.6790 | 0.6433 | 769 / 303.97M | 1260.73 | 50.30 | 1159.67 |
+| `e4_npr_aug` | 0.61 | 0.6069 | 0.6992 | 0.9050 | 0.4933 | 0.6451 | 0.7439 | 1.45M / 1.45M | 349.06 | 10.89 | 5.60 |
+| `e5_npr_resize` | 0.27 | 0.6566 | 0.7296 | 0.8925 | 0.5667 | 0.7050 | 0.8294 | 1.45M / 1.45M | 640.54 | 13.07 | 5.60 |
+| `e5_univfd_resize` | 0.71 | 0.6138 | 0.6528 | 0.7400 | 0.5657 | 0.6796 | 0.6776 | 769 / 303.97M | 1312.59 | 51.44 | 1159.67 |
+| `univfd_v2_calibrated` | 0.40 | 0.6986 | 0.6936 | 0.6825 | 0.7048 | 0.7720 | 0.7761 | 769 / 303.97M | 4176.76 | 49.89 | 1159.67 |
+
+**Performa AUC-ROC per Generator pada GenImage Test (E2):**
+
+| Run Name | SD15 (*In-domain*) | Wukong | GLIDE | Midjourney | VQDM | ADM | BigGAN (*GAN*) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `e1_resnet50_default` | 0.9883 | 0.9768 | 0.7811 | 0.8336 | 0.6246 | 0.6413 | 0.2772 |
+| `e1_univfd_default` | 0.9136 | 0.9700 | 0.8300 | 0.9344 | 0.8039 | 0.7504 | **0.8625** |
+| `e1_npr_default` | **0.9967** | **0.9925** | **0.9921** | **0.9711** | **0.9487** | **0.9178** | 0.7236 |
+| `e4_resnet50_aug` | 0.9583 | 0.9574 | 0.5161 | 0.8245 | 0.5236 | 0.5309 | 0.0938 |
+| `e4_univfd_aug` | 0.6648 | 0.8050 | 0.5642 | 0.8515 | 0.5762 | 0.5136 | 0.5277 |
+| `e4_npr_aug` | 0.9710 | 0.9630 | 0.7490 | 0.9345 | 0.7733 | 0.6090 | 0.2072 |
+| `univfd_v2_calibrated` | 0.7952 | 0.8891 | 0.7442 | 0.9210 | 0.6568 | 0.6183 | 0.8079 |
+
+![Generalisasi Lintas Generator GenImage](figures/fig1_cross_generator_auc.png)
 
 ### 6.3 Hasil Eksperimen E3 & E4 (Kompresi JPEG Sintetis & Media Sosial + Augmentasi)
-> `[TODO: Isi tabel final AUC absolut & Delta pada JPEG Q90/Q70/Q50/Q30, serta tabel final Real-World Test Set (Original, WhatsApp, Instagram) lengkap dengan 95% bootstrap CI dan metrik pada threshold validation set.]`
+
+**A. Kompresi JPEG Sintetis pada GenImage Test (AUC-ROC Absolut & $\Delta$ terhadap Original):**
+
+| Run Name | Original | JPEG Q=90 ($\Delta$) | JPEG Q=70 ($\Delta$) | JPEG Q=50 ($\Delta$) | JPEG Q=30 ($\Delta$) |
+|---|---:|---:|---:|---:|---:|
+| `e1_resnet50_default` | 0.7318 | 0.6790 (-0.0528) | 0.6445 (-0.0873) | 0.5878 (-0.1440) | 0.5260 (-0.2058) |
+| `e1_univfd_default` | 0.8664 | 0.7277 (-0.1387) | 0.6800 (-0.1864) | 0.6618 (-0.2046) | **0.6475** (-0.2189) |
+| `e1_npr_default` | **0.9347** | **0.7636** (-0.1711) | **0.7332** (-0.2015) | **0.6812** (-0.2535) | 0.6294 (-0.3053) |
+| `e4_resnet50_aug` | 0.6292 | 0.6340 (+0.0048) | 0.6341 (+0.0049) | 0.6198 (-0.0094) | 0.5938 (-0.0354) |
+| `e4_univfd_aug` | 0.6433 | 0.6096 (-0.0337) | 0.5872 (-0.0561) | 0.5791 (-0.0642) | 0.5754 (-0.0679) |
+| `e4_npr_aug` | 0.7439 | 0.6843 (-0.0596) | 0.6887 (-0.0552) | 0.6514 (-0.0925) | 0.5904 (-0.1535) |
+| `univfd_v2_calibrated` | 0.7761 | 0.7434 (-0.0327) | 0.7186 (-0.0575) | 0.6911 (-0.0850) | **0.6756** (-0.1005) |
+
+![Robustness terhadap Kompresi JPEG Sintetis](figures/fig2_jpeg_robustness.png)
+
+**B. Test Set Kondisi Nyata (`SDXL` & `SD 3` vs `MS COCO`, 100 gambar/kondisi, 95% Bootstrap CI):**
+
+| Run Name | Original AUC (95% CI) | WhatsApp AUC (95% CI) | $\Delta$ WA | WA Bal. Acc @ Val Thr (Real / AI) | Instagram AUC ($\Delta$ IG) |
+|---|---|---|---|---|---|
+| `e1_resnet50_default` | 0.4728 `[0.3586, 0.5854]` | 0.4692 `[0.3522, 0.5884]` | -0.0036 | 0.51 (0.66 / 0.36) | 0.4728 (0.0000) |
+| `e1_univfd_default` | 0.8188 `[0.7317, 0.8940]` | 0.8116 `[0.7232, 0.8913]` | -0.0072 | **0.72** (0.80 / 0.64) | 0.8188 (0.0000) |
+| `e1_npr_default` | 0.5308 `[0.4116, 0.6439]` | 0.5250 `[0.4132, 0.6381]` | -0.0058 | 0.50 (1.00 / 0.00) | 0.5308 (0.0000) |
+| `e4_resnet50_aug` | 0.5668 `[0.4512, 0.6833]` | 0.5620 `[0.4454, 0.6739]` | -0.0048 | 0.60 (0.40 / 0.80) | 0.5668 (0.0000) |
+| `e4_univfd_aug` | **0.8532** `[0.7755, 0.9196]` | **0.8428** `[0.7628, 0.9138]` | -0.0104 | 0.62 (0.28 / 0.96) | 0.8532 (0.0000) |
+| `e4_npr_aug` | 0.7068 `[0.6024, 0.8045]` | 0.7012 `[0.5981, 0.7973]` | -0.0056 | 0.58 (0.88 / 0.28) | 0.7068 (0.0000) |
+| `e5_npr_resize` | 0.7368 `[0.6280, 0.8270]` | 0.6994 `[0.5940, 0.7962]` | -0.0374 | 0.51 (1.00 / 0.02) | 0.7368 (0.0000) |
+| `e5_univfd_resize` | 0.9332 `[0.8823, 0.9706]` | 0.9356 `[0.8842, 0.9731]` | +0.0024 | 0.83 (0.72 / 0.94) | 0.9332 (0.0000) |
+| `univfd_v2_calibrated`* | 0.8952 `[0.8288, 0.9513]` | 0.8948 `[0.8279, 0.9529]` | -0.0004 | 0.76 (0.54 / 0.98) | 0.8952 (0.0000) |
+
+*\*Catatan: `univfd_v2_calibrated` menggunakan tambahan split `train` Defactify, sehingga hasil pada test set Defactify mengandung efek in-domain (dibahas pada Bagian 7.2).*
+
+![Test Set Kondisi Nyata Original vs WhatsApp](figures/fig3_realworld_wa_ig.png)
 
 ### 6.4 Hasil Eksperimen E5 (Crop vs Resize) dan Iterasi `univfd_v2_calibrated`
-> `[TODO: Isi tabel final perbandingan Crop vs Resize serta perbandingan e4_univfd_aug vs univfd_v2_calibrated dari tabel angka final Faiqi.]`
+- **E5 (Crop vs Resize pada GenImage):** Pada *benchmark* GenImage, `crop` jauh lebih unggul daripada `resize` untuk kedua metode: **NPR** (`0.9347` vs `0.8294`, selisih `-0.1053`) dan **UnivFD** (`0.8664` vs `0.6776`, selisih `-0.1888`). Sebaliknya, pada *test set* Defactify, `e5_univfd_resize` justru mencapai AUC `0.9332` (`WA 0.9356`), yang dianalisis lebih lanjut pada Bagian 7.1.
+- **Iterasi `univfd_v2_calibrated`:** Dibandingkan `e4_univfd_aug` pada *threshold validation set*, `univfd_v2_calibrated` meningkatkan GenImage AUC (`0.6433 -> 0.7761`), GenImage *Balanced Acc* (`0.5550 -> 0.6936`), JPEG Q30 AUC (`0.5754 -> 0.6756`), serta *Balanced Acc* WhatsApp (`0.62 -> 0.76`).
 
 ---
 
 ## 7. Analysis and Discussion
 
-> `[TODO — Sinkronisasi 1: Lengkapi seluruh analisis di bawah ini dengan angka final dari Faiqi. Jangan mengubah kesimpulan mendahului angka final.]`
-
 ### 7.1 Analisis Perilaku Model dan Jawaban RQ1–RQ4
-- **RQ1 (DL vs Baseline Klasik):** `[TODO: Bandingkan performa absolut & balanced accuracy model DL terhadap Baseline SVM berdasarkan tabel final Bab 6.]`
-- **RQ2 (Kompresi Media Sosial vs JPEG Sintetis):** Pisahkan dengan tegas dampak kompresi dari dampak generator baru. Pada data nyata, periksa apakah perubahan AUC akibat WhatsApp/Instagram bernilai kecil (atau signifikan berdasarkan *bootstrap* CI), dan bandingkan dengan bukti kompresi *lossy* pada JPEG sintetis (`Q90`–`Q30`) baik secara relatif ($\Delta$) maupun secara **absolut**.
-- **RQ3 (Generalisasi ke Generator Baru):** Bandingkan generalisasi ke *unseen generators* pada GenImage (termasuk arsitektur GAN seperti `BigGAN`) serta ke generator modern (`SDXL`, `SD 3`) pada kondisi *original* (sebelum kompresi media sosial).
-- **RQ4 (Efek Augmentasi JPEG & Blur):** Evaluasi secara jujur apakah augmentasi meningkatkan performa **absolut** pada gambar terkompresi, atau hanya memperkecil $\Delta$ karena menurunkan titik awal pada gambar bersih.
-- **Efek Preprocessing (E5):** Bahas perbedaan performa `crop` vs `resize` terhadap artefak spasial.
+1. **RQ1 (Model DL vs Baseline Klasik):** Pada *GenImage*, **UnivFD** (`AUC 0.8664`, *Balanced Acc* `78.69%`) dan **NPR** (`AUC 0.9347`, *Balanced Acc* `78.74%`) mengungguli **Baseline SVM** (`AUC 0.7200`, *Balanced Acc* `64.29%`) secara jelas. Sebaliknya, **ResNet-50 standar** (`AUC 0.7318`, *Balanced Acc* `67.94%`) hanya unggul tipis dari SVM karena *overfit* pada generator *training* (`SD15: 0.9883`) dan gagal pada arsitektur berbeda (`BigGAN: 0.2772`), mengonfirmasi temuan paper UnivFD [1].
+2. **RQ2 (Ketahanan terhadap Kompresi Media Sosial dan JPEG):**
+   - **Instagram:** Pengecekan piksel (`instagram_pixel_check.json`) membuktikan `MAE = 0.0` pada 100/100 gambar—artinya unggah/unduh PNG yang dilakukan tidak memicu kompresi *lossy*, sehingga $\Delta = 0.0000$ tidak dapat dipakai sebagai bukti ketahanan terhadap kompresi Instagram.
+   - **WhatsApp:** Meskipun WhatsApp benar-benar menerapkan kompresi *lossy* JPEG (`MAE = 0.20–0.29`, ukuran turun 84–85%), perubahan AUC di seluruh model mode *crop* sangat kecil (`-0.0036` sampai `-0.0104`), jauh lebih kecil daripada lebar *95% bootstrap CI* (~0.15–0.23). Dengan demikian, **pada test set nyata ini tidak terbukti bahwa UnivFD jauh lebih tahan terhadap kompresi WhatsApp dibandingkan NPR**.
+   - **JPEG Sintetis (`Q90`–`Q30`):** Bukti nyata degradasi kompresi *lossy* muncul pada JPEG sintetis. Secara relatif ($\Delta$), **NPR** mengalami penurunan paling tajam (`0.9347 -> 0.6294`, $\Delta = -0.3053$) karena kuantisasi blok $8 \times 8$ JPEG merusak korelasi piksel lokal $2 \times 2$. Namun secara **absolut pada Q30**, keunggulan `e1_univfd_default` (`0.6475`) atas `e1_npr_default` (`0.6294`) tipis (`+0.0181`).
+3. **RQ3 (Generalisasi ke Generator Baru):**
+   - Pada *unseen generators* di GenImage, **NPR** unggul pada seluruh keluarga *diffusion* (`0.9178–0.9925`), sedangkan **UnivFD** unggul pada arsitektur GAN (`BigGAN: 0.8625` vs NPR `0.7236`).
+   - Pada **generator modern (`SDXL` & `SD 3` orisinal, sebelum kompresi WA)**, **UnivFD** (`0.8188`, 95% CI `[0.7317, 0.8940]`) jauh mengungguli **NPR** (`0.5308`, `[0.4116, 0.6439]`) dan **ResNet-50** (`0.4728`, `[0.3586, 0.5854]`). Temuan kunci ini menegaskan bahwa **kegagalan NPR pada data nyata disebabkan oleh pergeseran ke generator baru (RQ3), bukan oleh kompresi WhatsApp (RQ2)**.
+4. **RQ4 (Efek Augmentasi JPEG & Blur):**
+   - **Secara absolut pada JPEG `Q30`, augmentasi tidak secara konsisten memperkuat *robustness*.** Baik `e4_univfd_aug` (`0.5754` vs `0.6475`) maupun `e4_npr_aug` (`0.5904` vs `0.6294`) bernilai **lebih rendah** daripada versi tanpa augmentasi. Hanya **`e4_resnet50_aug`** yang membaik secara absolut (`0.5260 -> 0.5938`). Mengecilnya nilai $\Delta$ pada UnivFD+aug dan NPR+aug terutama disebabkan turunnya titik awal AUC pada GenImage bersih (`0.8664 -> 0.6433` dan `0.9347 -> 0.7439`).
+   - Sebaliknya, pada generator modern `SDXL`/`SD 3`, augmentasi meningkatkan AUC seluruh model (`NPR: 0.5308 -> 0.7068`; `UnivFD: 0.8188 -> 0.8532`; `ResNet-50: 0.4728 -> 0.5668`), tetapi pada `val_opt_thr`, *Balanced Accuracy* `e4_univfd_aug` (`0.62`) justru lebih rendah daripada `e1_univfd_default` (`0.72`) karena pergeseran kalibrasi skor (*Acc Real* turun ke `28%`).
+5. **Efek Preprocessing Crop vs Resize (E5):** Pada GenImage, *crop* jauh lebih unggul daripada *resize* karena menjaga resolusi piksel asli. Namun pada Defactify, `e5_univfd_resize` mencapai AUC tinggi (`0.9332`, *Balanced Acc* `0.83`). Fenomena ini mengindikasikan bahwa pada gambar beresolusi besar ($1024 \times 1024$ vs MS COCO $\ge 600$ px), *resize* membuat CLIP melihat keseluruhan konteks objek sekaligus berpotensi menangkap sinyal *shortcut* dari perbedaan rasio/skala resolusi antara MS COCO dan SDXL/SD3—sebuah risiko bias yang perlu diwaspadai.
 
-### 7.2 Analisis Performa `univfd_v2_calibrated` dan Kalibrasi Threshold
-- **Potensi efek *in-domain* pada `v2`:** Bahas secara transparan bahwa `univfd_v2_calibrated` dilatih dengan tambahan data dari split `train` Defactify (`MS COCO`, `SDXL`, `SD 3`) lalu diuji pada split `test` Defactify, serta dirancang setelah mengamati kegagalan pada *test set* tersebut. Oleh karena itu, kenaikannya mencerminkan perbaikan *in-domain* dan bukan bukti murni generalisasi ke sumber foto baru.
-- **Metodologi Threshold:** Laporkan performa menggunakan *threshold* yang dipilih pada *validation set*. Jika mencantumkan hasil *threshold* optimal pada *test set* WhatsApp, nyatakan secara eksplisit sebagai *upper bound*.
+### 7.2 Analisis Kritis `univfd_v2_calibrated` dan Kalibrasi Threshold
+- **Efek *in-domain* pada `univfd_v2_calibrated`:** Meskipun `univfd_v2_calibrated` menaikkan AUC WhatsApp menjadi `0.8948` (`[0.8279, 0.9529]`) dan AUC JPEG Q30 tertinggi (`0.6756`), model ini dilatih menggunakan tambahan split `train` Defactify (`MS COCO`, `SDXL`, `SD 3`) setelah tim mengamati tingginya *false positive* pada *test set* Defactify. Oleh karena itu, kenaikan AUC pada *test set* Defactify sangat mungkin dipengaruhi efek **in-domain** dan tidak boleh diklaim sebagai bukti murni generalisasi *zero-shot*. Evaluasi ideal untuk `v2` di masa depan adalah pengujian pada sumber foto yang benar-benar terpisah (misalnya foto kamera HP asli milik pengguna).
+- **Perbedaan Threshold Validation Set vs Upper Bound Test Set:** Ketika *threshold* ditetapkan secara benar di *validation set* (`0.40`), `univfd_v2_calibrated` memperoleh *Balanced Accuracy* WhatsApp `76.0%` (`Acc Real 54%`, `Acc AI 98%`). Sebagai pembanding, jika *threshold* disetel langsung pada *test set* WhatsApp (`0.45`), *Balanced Accuracy* mencapai `81.0%` (`Acc Real 88%`, `Acc AI 74%`); angka `81.0%` tersebut dicatat secara eksplisit hanya sebagai ***upper bound*** dan bukan estimasi generalisasi bebas bias.
 
 ### 7.3 Error Analysis
-> `[TODO — Dikerjakan bersama Faiqi & Evan: Faiqi menyiapkan contoh gambar salah prediksi (FP & FN), Evan menganalisis pola kegagalannya (mis. jenis konten, pencahayaan/bokeh, tingkat kompresi, dan perbedaan SDXL vs SD 3).]`
+> `[TODO — Dikerjakan bersama Faiqi & Evan: Sisipkan 2–3 contoh gambar salah prediksi (FP & FN) dari hasil evaluasi Faiqi / folder 'Test image' lalu jelaskan pola kegagalannya (mis. objek polos/bokeh, pencahayaan, atau perbedaan SDXL vs SD 3).]`
 
 ### 7.4 Trade-off Komputasi, Keterbatasan, dan Etika (Responsible AI)
-- **Trade-off Deployment:** Bandingkan *robustness* vs biaya komputasi antara UnivFD (`~1,16 GB` termasuk CLIP ViT-L/14 beku, meskipun *linear head* terlatih hanya ~10 KB) dan NPR (`~5,6 MB`, inferensi cepat, Grad-CAM CNN langsung).
-- **Etika & Mitigasi Risiko:** Risiko *false positive* (menuduh foto asli sebagai AI) dimitigasi dengan menampilkan probabilitas, kategori keyakinan, dan peringatan kompresi—bukan vonis mutlak. Risiko penyalahgunaan detektor untuk menyempurnakan gambar palsu (*adversarial evasion*) menegaskan bahwa detektor otomatis harus diposisikan sebagai alat bantu verifikasi, bukan satu-satunya penentu.
+- **Trade-off Deployment:** `NPR` sangat ringan (**5,60 MB**, 1,45 juta parameter, inferensi **10,03–10,89 ms/gambar**) dan mendukung Grad-CAM CNN langsung, tetapi generalisasinya ke generator modern rendah (`AUC 0.5308–0.7068`). Sebaliknya, `UnivFD` jauh lebih baik pada generator modern (`AUC 0.8188–0.8952`), namun ukuran *checkpoint* mencapai **1.159,67 MB** (303,97 juta parameter CLIP ViT-L/14) dengan waktu inferensi **30,44–50,30 ms/gambar** di GPU. *(Secara teknis, karena encoder CLIP dibekukan, bobot terlatih UnivFD sebenarnya hanya 769 parameter atau ~10 KB).*
+- **Etika & Mitigasi Risiko:** Risiko *false positive* (menuduh foto asli sebagai AI) dimitigasi dengan menampilkan skor probabilitas, kategori keyakinan berjenjang (*Rendah / Sedang / Tinggi* tanpa celah batas), dan peringatan kompresi—bukan vonis biner mutlak. Risiko *adversarial evasion* (penggunaan detektor untuk meloloskan gambar palsu) menegaskan bahwa detektor otomatis hanya berfungsi sebagai alat bantu verifikasi awal.
 
 ---
 
@@ -232,13 +299,22 @@ Aplikasi web ditujukan bagi pengguna media sosial umum dan pengelola media kampu
 - **Keterbatasan evaluasi:** Pengujian formal dengan responden eksternal (*user testing*) belum dilakukan dalam cakupan pengerjaan ini karena keterbatasan waktu, sehingga umpan balik dari pengguna di luar tim dicatat sebagai rencana pengembangan lanjutan (*future work*).
 
 ### 8.3 Pertimbangan Deployment
-> `[TODO — Sinkronisasi 1: Lengkapi angka final ukuran model & waktu inferensi dari Faiqi untuk membandingkan kelayakan deployment UnivFD vs NPR (termasuk opsi ekspor linear head ~10 KB untuk UnivFD serta kebutuhan RAM server seperti Hugging Face Spaces 16 GB vs Streamlit Cloud 1 GB).]`
+- **Kebutuhan sumber daya:** Menjalankan `UnivFD` (`1.159,67 MB`, inferensi `30–50 ms/img` di GPU T4) memerlukan memori RAM minimal 4–8 GB sehingga tidak cocok untuk *tier* gratis 1 GB RAM seperti Streamlit Community Cloud, melainkan lebih layak di **Hugging Face Spaces (16 GB RAM)** atau server dengan GPU. Untuk efisiensi penyimpanan repositori, *linear head* UnivFD (769 parameter, ~10 KB) dapat dipisahkan dari bobot CLIP *pretrained*.
+- **Kalibrasi batas kategori di aplikasi:** Batas tampilan kategori keyakinan di `app/streamlit_app.py` telah disamakan tanpa celah (`< 0.42`, `0.42 – < 0.48`, `>= 0.48` untuk `v2`) dan dilengkapi opsi **5-Crop TTA** untuk menstabilkan skor pada foto asli.
 
 ---
 
 ## 9. Conclusion
 
-> `[TODO — Sinkronisasi 1: Tulis ulang kesimpulan akhir (temuan utama RQ1–RQ4, pendekatan terbaik, kelayakan dunia nyata, keterbatasan termasuk belum dilakukannya formal user testing, dan future work) setelah seluruh angka final dari Faiqi masuk.]`
+Penelitian ini mengevaluasi ketahanan detektor gambar buatan AI melalui eksperimen terkontrol terhadap empat model (**Baseline SVM**, **ResNet-50**, **UnivFD**, dan **NPR**) pada *GenImage*, kompresi JPEG sintetis, serta *test set* kondisi nyata (WhatsApp dan Instagram) dengan *threshold* terkalibrasi di *validation set* dan *95% bootstrap CI*:
+
+1. **RQ1:** Model Deep Learning khusus deteksi (**NPR** `AUC 0.9347`, **UnivFD** `0.8664`, *Balanced Acc* `~78.7%`) mengungguli baseline klasik SVM (`AUC 0.7200`, *Balanced Acc* `64.29%`) secara jelas pada *GenImage*.
+2. **RQ2:** Pada *test set* nyata, *re-encoding* Instagram terbukti tidak mengubah piksel (`MAE = 0.0`), sedangkan kompresi WhatsApp (`MAE = 0.20–0.29`) hanya mengubah AUC semua model mode *crop* sebesar `-0.0036` hingga `-0.0104` (di dalam lebar *bootstrap CI*). Bukti dampak kompresi *lossy* terlihat pada JPEG sintetis (`Q30`), di mana NPR turun paling tajam secara relatif (`-0.3053`), namun secara absolut di Q30 selisih UnivFD (`0.6475`) vs NPR (`0.6294`) tipis.
+3. **RQ3:** Pada generator modern (`SDXL` & `SD 3` orisinal), **UnivFD** (`AUC 0.8188`) menggeneralisasi jauh lebih baik dibandingkan **NPR** (`0.5308`) dan **ResNet-50** (`0.4728`). Kegagalan NPR pada data nyata disebabkan oleh pergeseran generator baru, bukan kompresi WhatsApp.
+4. **RQ4:** Augmentasi JPEG+Blur tidak secara konsisten memperbaiki performa absolut pada JPEG `Q30` (hanya ResNet-50 yang membaik dari `0.5260` ke `0.5938`; UnivFD+aug dan NPR+aug justru turun secara absolut meski $\Delta$ mengecil), walaupun augmentasi menaikkan AUC pada generator modern `SDXL`/`SD 3`.
+5. **Pendekatan terbaik & kelayakan dunia nyata:** Untuk skenario pengguna media sosial yang berhadapan dengan generator baru, **UnivFD** merupakan pilihan yang lebih andal dibandingkan NPR dan ResNet-50, dengan *trade-off* ukuran *backbone* besar (`1,16 GB`). Iterasi `univfd_v2_calibrated` mencapai AUC WhatsApp `0.8948` (*Balanced Acc* `76.0%` pada *val threshold*), namun masih memerlukan pengujian pada foto kamera HP independen untuk memverifikasi generalisasi di luar domain Defactify.
+
+**Future Work:** (1) menguji model pada kumpulan foto kamera HP asli pengguna Indonesia dan *multi-hop forwarding* WhatsApp; (2) meneliti *ensemble* fitur semantik (UnivFD) dan fitur lokal (NPR) dengan kalibrasi probabilitas pasca-training (*temperature scaling*); (3) mengekspor *linear head* UnivFD (~10 KB) untuk *deployment* ringan; serta (4) melaksanakan *formal user testing* dengan target pengguna nyata.
 
 ---
 
