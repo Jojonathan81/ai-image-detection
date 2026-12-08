@@ -141,7 +141,7 @@ def metrics_at_threshold(preds: list[dict], thr: float) -> dict:
 
 
 def plot_training_curves() -> None:
-    """Plot kurva training loss & validation AUC per epoch dari seluruh metrics.json."""
+    """Plot kurva training vs validation (loss & AUC-ROC per epoch) dari seluruh metrics.json."""
     runs = []
     for p in sorted(RES_DIR.glob("*/metrics.json")):
         d = json.loads(p.read_text(encoding="utf-8"))
@@ -150,27 +150,38 @@ def plot_training_curves() -> None:
     if not runs:
         return
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
-    for d in runs:
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
+    cmap = plt.get_cmap("tab10")
+    for idx, d in enumerate(runs):
+        color = cmap(idx % 10)
         hist = d["history"]
         epochs = [h["epoch"] for h in hist]
-        losses = [h["train_loss"] for h in hist]
-        val_aucs = [h["val_auc"] for h in hist]
-        axes[0].plot(epochs, losses, marker="o", linewidth=1.8, label=d["run_name"])
-        axes[1].plot(epochs, val_aucs, marker="s", linewidth=1.8, label=d["run_name"])
+        name = d["run_name"]
 
-    axes[0].set_title("Training Loss per Epoch")
+        t_losses = [h["train_loss"] for h in hist]
+        axes[0].plot(epochs, t_losses, color=color, linestyle="-", marker="o", markersize=4, linewidth=1.6, label=f"{name} (train)")
+        if all("val_loss" in h for h in hist):
+            v_losses = [h["val_loss"] for h in hist]
+            axes[0].plot(epochs, v_losses, color=color, linestyle="--", marker="x", markersize=4, linewidth=1.4, label=f"{name} (val)")
+
+        if all("train_auc" in h for h in hist):
+            t_aucs = [h["train_auc"] for h in hist]
+            axes[1].plot(epochs, t_aucs, color=color, linestyle="-", marker="o", markersize=4, linewidth=1.6, label=f"{name} (train)")
+        v_aucs = [h["val_auc"] for h in hist]
+        axes[1].plot(epochs, v_aucs, color=color, linestyle="--", marker="s", markersize=4, linewidth=1.4, label=f"{name} (val)")
+
+    axes[0].set_title("Training vs Validation Loss per Epoch")
     axes[0].set_xlabel("Epoch")
     axes[0].set_ylabel("BCE Loss")
     axes[0].grid(True, linestyle="--", alpha=0.4)
-    axes[0].legend(fontsize=8)
+    axes[0].legend(fontsize=7, ncol=2)
 
-    axes[1].set_title("Validation AUC-ROC per Epoch")
+    axes[1].set_title("Training vs Validation AUC-ROC per Epoch")
     axes[1].set_xlabel("Epoch")
-    axes[1].set_ylabel("Val AUC-ROC")
+    axes[1].set_ylabel("AUC-ROC")
     axes[1].set_ylim(0.5, 1.02)
     axes[1].grid(True, linestyle="--", alpha=0.4)
-    axes[1].legend(fontsize=8)
+    axes[1].legend(fontsize=7, ncol=2)
 
     fig.tight_layout()
     out_fig = FIG_DIR / "fig_training_curves.png"

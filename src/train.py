@@ -45,14 +45,26 @@ def count_parameters(model: nn.Module) -> dict:
 
 
 @torch.no_grad()
-def evaluate_loader(model: nn.Module, loader: DataLoader, device: torch.device, condition_override: str | None = None):
+def evaluate_loader(
+    model: nn.Module,
+    loader: DataLoader,
+    device: torch.device,
+    condition_override: str | None = None,
+    criterion: nn.Module | None = None,
+):
     model.eval()
     predictions = []
+    running_loss = 0.0
+    n_batches = 0
     t0 = time.perf_counter()
 
     for batch in loader:
         images = batch["image"].to(device, non_blocking=True)
         logits = model(images)
+        if criterion is not None:
+            labels_t = batch["label"].float().to(device, non_blocking=True)
+            running_loss += float(criterion(logits, labels_t).item())
+            n_batches += 1
         probs = torch.sigmoid(logits).cpu().numpy()
 
         labels = batch["label"].numpy()
@@ -75,6 +87,8 @@ def evaluate_loader(model: nn.Module, loader: DataLoader, device: torch.device, 
     y_true = [r["label"] for r in predictions]
     y_prob = [r["prob_fake"] for r in predictions]
     metrics = compute_binary_metrics(y_true, y_prob)
+    if criterion is not None:
+        metrics["loss"] = round(running_loss / max(1, n_batches), 4)
     return metrics, predictions, ms_per_img
 
 
@@ -146,6 +160,8 @@ def main() -> None:
         model.train()
         running_loss = 0.0
         n_batches = 0
+        train_y_true = []
+        train_y_prob = []
 
         for batch in train_loader:
             images = batch["image"].to(device, non_blocking=True)
@@ -159,14 +175,33 @@ def main() -> None:
 
             running_loss += float(loss.item())
             n_batches += 1
+            train_y_true.extend(batch["label"].numpy().tolist())
+            train_y_prob.extend(torch.sigmoid(logits.detach()).cpu().numpy().tolist())
 
         scheduler.step()
         train_loss = running_loss / max(1, n_batches)
-        val_metrics, _, _ = evaluate_loader(model, val_loader, device)
+        train_metrics = compute_binary_metrics(train_y_true, train_y_prob)
+        val_metrics, _, _ = evaluate_loader(model, val_loader, device, criterion=criterion)
+        val_loss = val_metrics.get("loss", 0.0)
         val_auc = val_metrics["auc_roc"] or 0.0
 
-        history.append({"epoch": epoch, "train_loss": round(train_loss, 4), "val_auc": val_auc, "val_acc": val_metrics["acc_overall"]})
-        print(f"Epoch {epoch:02d}/{args.epochs} | loss={train_loss:.4f} | val_acc={val_metrics['acc_overall']:.4f} | val_auc={val_auc:.4f}")
+        history.append(
+            {
+                "epoch": epoch,
+                "train_loss": round(train_loss, 4),
+                "val_loss": round(val_loss, 4),
+                "train_acc": train_metrics["acc_overall"],
+                "val_acc": val_metrics["acc_overall"],
+                "train_auc": train_metrics["auc_roc"] or 0.0,
+                "val_auc": val_auc,
+            }
+        )
+        print(
+            f"Epoch {epoch:02d}/{args.epochs} | "
+            f"train_loss={train_loss:.4f} val_loss={val_loss:.4f} | "
+            f"train_auc={train_metrics['auc_roc']:.4f} val_auc={val_auc:.4f} | "
+            f"val_acc={val_metrics['acc_overall']:.4f}"
+        )
 
         if val_auc > best_val_auc:
             best_val_auc = val_auc
