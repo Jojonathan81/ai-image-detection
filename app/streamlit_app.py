@@ -24,46 +24,36 @@ from app.explainability import compute_gradcam_cnn, compute_saliency_univfd, ove
 from src.data.dataset import build_transforms, pad_if_smaller
 from src.models import build_dl_model
 
-# Konfigurasi model dan threshold hasil kalibrasi (error_analysis.py)
-MODEL_CATALOG = {
-    "UnivFD v2 Calibrated (Rekomendasi — 6.000 Data + L2-Norm + Penalti FP)": {
-        "model_type": "univfd",
-        "checkpoint": ROOT_DIR / "experiments" / "checkpoints" / "univfd_v2_calibrated_best.pt",
-        "normalize_features": True,
-        "low_thr": 0.42,
-        "high_thr": 0.48,
-        "opt_thr": 0.45,
-        "summary": "AUC WhatsApp: 0.8948 (Delta -0.0004) | Balanced Acc WA: 81.0% | Acc Real: 88% (thr=0.45)",
-    },
-    "UnivFD + Augmentasi (E4 — 2.000 Data GenImage)": {
-        "model_type": "univfd",
-        "checkpoint": ROOT_DIR / "experiments" / "checkpoints" / "e4_univfd_aug_best.pt",
-        "normalize_features": False,
-        "low_thr": 0.70,
-        "high_thr": 0.80,
-        "opt_thr": 0.78,
-        "summary": "AUC WhatsApp: 0.8428 | Balanced Acc: 79.0% (thr=0.78) | FPR konservatif <=14% di >=0.80",
-    },
-    "UnivFD Default (E1 — Tanpa Augmentasi)": {
-        "model_type": "univfd",
-        "checkpoint": ROOT_DIR / "experiments" / "checkpoints" / "e1_univfd_default_best.pt",
-        "normalize_features": False,
-        "low_thr": 0.65,
-        "high_thr": 0.81,
-        "opt_thr": 0.72,
-        "summary": "AUC GenImage: 0.8664 | AUC WhatsApp: 0.8116 | Balanced Acc WA: 73.0% (thr=0.72)",
-    },
-    "NPR + Augmentasi (E4 — Ringan 5.6 MB, Grad-CAM CNN)": {
-        "model_type": "npr",
-        "checkpoint": ROOT_DIR / "experiments" / "checkpoints" / "e4_npr_aug_best.pt",
-        "normalize_features": False,
-        "low_thr": 0.10,
-        "high_thr": 0.60,
-        "opt_thr": 0.13,
-        "summary": "AUC GenImage: 0.7694 | AUC WhatsApp: 0.6936 | Ukuran sangat ringan: 5.6 MB",
-    },
-}
+import csv
 
+FINAL_CSV = ROOT_DIR / "final_metrics_summary.csv"
+with open(FINAL_CSV, newline="") as f:
+    METRICS = {r["run_name"]: r for r in csv.DictReader(f)}
+
+MARGIN = 0.10  # lebar zona ragu-ragu di sekitar threshold (pilihan desain UI, bukan hasil kalibrasi)
+
+
+def make_cfg(run: str, model_type: str, normalize: bool = False) -> dict:
+    m = METRICS[run]
+    thr = float(m["val_opt_thr"])  # threshold dari VALIDATION set
+    return {
+        "model_type": model_type,
+        "checkpoint": ROOT_DIR / "experiments" / "checkpoints" / f"{run}_best.pt",
+        "normalize_features": normalize,
+        "opt_thr": thr,
+        "low_thr": max(0.0, thr - MARGIN),
+        "high_thr": min(1.0, thr + MARGIN),
+        "summary": (f"AUC GenImage: {float(m['gen_auc']):.4f} | "
+                    f"AUC WhatsApp: {float(m['rw_wa_auc']):.4f} | "
+                    f"Threshold (validation): {thr:.2f}"),
+    }
+
+MODEL_CATALOG = {
+    "UnivFD v2 Calibrated (Rekomendasi — 6.000 Data + L2-Norm + Penalti FP)": make_cfg("univfd_v2_calibrated", "univfd", True),
+    "UnivFD + Augmentasi (E4 — 2.000 Data GenImage)": make_cfg("e4_univfd_aug", "univfd"),
+    "UnivFD Default (E1 — Tanpa Augmentasi)": make_cfg("e1_univfd_default", "univfd"),
+    "NPR + Augmentasi (E4 — Ringan 5.6 MB, Grad-CAM CNN)": make_cfg("e4_npr_aug", "npr"),
+}
 
 @st.cache_resource(show_spinner="Memuat model ke memori...")
 def load_model_cached(model_type: str, ckpt_path_str: str, normalize_features: bool = False):
