@@ -1,0 +1,180 @@
+{
+  "run_name": "e5_npr_resize",
+  "val_opt_thr": 0.27,
+  "jpeg_synthetic": {
+    "original": {
+      "n_samples": 1450,
+      "threshold": 0.27,
+      "acc_overall": 0.6566,
+      "acc_real": 0.8925,
+      "acc_fake": 0.5667,
+      "precision": 0.9326,
+      "recall": 0.5667,
+      "f1": 0.705,
+      "auc_roc": 0.8294,
+      "average_precision": 0.9282,
+      "confusion_matrix": {
+        "tn": 357,
+        "fp": 43,
+        "fn": 455,
+        "tp": 595
+      },
+      "balanced_acc": 0.7296,
+      "delta_auc_vs_original": 0.0
+    },
+    "jpeg_q90": {
+      "n_samples": 1450,
+      "threshold": 0.27,
+      "acc_overall": 0.469,
+      "acc_real": 0.87,
+      "acc_fake": 0.3162,
+      "precision": 0.8646,
+      "recall": 0.3162,
+      "f1": 0.463,
+      "auc_roc": 0.6864,
+      "average_precision": 0.8439,
+      "confusion_matrix": {
+        "tn": 348,
+        "fp": 52,
+        "fn": 718,
+        "tp": 332
+      },
+      "balanced_acc": 0.5931,
+      "delta_auc_vs_original": -0.143
+    },
+    "jpeg_q70": {
+      "n_samples": 1450,
+      "threshold": 0.27,
+      "acc_overall": 0.3352,
+      "acc_real": 0.9525,
+      "acc_fake": 0.1,
+      "precision": 0.8468,
+      "recall": 0.1,
+      "f1": 0.1789,
+      "auc_roc": 0.6736,
+      "average_precision": 0.8212,
+      "confusion_matrix": {
+        "tn": 381,
+        "fp": 19,
+        "fn": 945,
+        "tp": 105
+      },
+      "balanced_acc": 0.5262,
+      "delta_auc_vs_original": -0.1558
+    },
+    "jpeg_q50": {
+      "n_samples": 1450,
+      "threshold": 0.27,
+      "acc_overall": 0.3021,
+      "acc_real": 0.9725,
+      "acc_fake": 0.0467,
+      "precision": 0.8167,
+      "recall": 0.0467,
+      "f1": 0.0883,
+      "auc_roc": 0.6555,
+      "average_precision": 0.8041,
+      "confusion_matrix": {
+        "tn": 389,
+        "fp": 11,
+        "fn": 1001,
+        "tp": 49
+      },
+      "balanced_acc": 0.5096,
+      "delta_auc_vs_original": -0.1739
+    },
+    "jpeg_q30": {
+      "n_samples": 1450,
+      "threshold": 0.27,
+      "acc_overall": 0.2903,
+      "acc_real": 0.9875,
+      "acc_fake": 0.0248,
+      "precision": 0.8387,
+      "recall": 0.0248,
+      "f1": 0.0481,
+      "auc_roc": 0.6379,
+      "average_precision": 0.7868,
+      "confusion_matrix": {
+        "tn": 395,
+        "fp": 5,
+        "fn": 1024,
+        "tp": 26
+      },
+      "balanced_acc": 0.5061,
+      "delta_auc_vs_original": -0.1915
+    }
+  },
+  "real_world": {
+    "original": {
+      "n_samples": 100,
+      "threshold": 0.27,
+      "acc_overall": 0.51,
+      "acc_real": 1.0,
+      "acc_fake": 0.02,
+      "precision": 1.0,
+      "recall": 0.02,
+      "f1": 0.0392,
+      "auc_roc": 0.7368,
+      "average_precision": 0.733,
+      "confusion_matrix": {
+        "tn": 50,
+        "fp": 0,
+        "fn": 49,
+        "tp": 1
+      },
+      "balanced_acc": 0.51,
+      "auc_ci95": [
+        0.628,
+        0.827
+      ],
+      "delta_auc_vs_original": 0.0
+    },
+    "whatsapp": {
+      "n_samples": 100,
+      "threshold": 0.27,
+      "acc_overall": 0.51,
+      "acc_real": 1.0,
+      "acc_fake": 0.02,
+      "precision": 1.0,
+      "recall": 0.02,
+      "f1": 0.0392,
+      "auc_roc": 0.6994,
+      "average_precision": 0.6985,
+      "confusion_matrix": {
+        "tn": 50,
+        "fp": 0,
+        "fn": 49,
+        "tp": 1
+      },
+      "balanced_acc": 0.51,
+      "auc_ci95": [
+        0.594,
+        0.7962
+      ],
+      "delta_auc_vs_original": -0.0374
+    },
+    "instagram": {
+      "n_samples": 100,
+      "threshold": 0.27,
+      "acc_overall": 0.51,
+      "acc_real": 1.0,
+      "acc_fake": 0.02,
+      "precision": 1.0,
+      "recall": 0.02,
+      "f1": 0.0392,
+      "auc_roc": 0.7368,
+      "average_precision": 0.733,
+      "confusion_matrix": {
+        "tn": 50,
+        "fp": 0,
+        "fn": 49,
+        "tp": 1
+      },
+      "balanced_acc": 0.51,
+      "auc_ci95": [
+        0.6356,
+        0.8284
+      ],
+      "delta_auc_vs_original": 0.0
+    }
+  }
+}
